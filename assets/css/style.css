@@ -195,6 +195,18 @@ legend{font-weight:700;padding:0 6px}
 .contact{background:#fff;text-align:center;padding:64px 0 56px;scroll-margin-top:70px}
 .contact h2{font-size:clamp(1.6rem,3vw,2.2rem)}
 .contact p{max-width:640px;margin:0 auto 14px;color:var(--muted)}
+/* Botones de redes sociales */
+.social{display:flex;justify-content:center;gap:18px;margin:6px 0 20px}
+.Btn{width:45px;height:45px;display:flex;align-items:center;justify-content:center;border:none;background-color:transparent;position:relative;isolation:isolate;border-radius:7px;cursor:pointer;transition:all .3s}
+.svgContainer{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background-color:transparent;backdrop-filter:blur(4px);letter-spacing:.8px;border-radius:10px;transition:all .3s;border:1px solid rgba(156,156,156,.466)}
+footer .social{justify-content:flex-start;margin:4px 0 0}
+.Btn .svgIcon{height:1.5em;width:1.5em}
+.BG{position:absolute;content:"";width:100%;height:100%;z-index:-1;border-radius:9px;pointer-events:none;transition:all .3s}
+.Btn.wa .BG{background:#00d757}
+.Btn.mail .BG{background:#6b4226}
+.Btn.ig .BG{background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)}
+.Btn:hover .BG{transform:rotate(35deg);transform-origin:bottom}
+.Btn:hover .svgContainer{background-color:rgba(156,156,156,.466)}
 .contact .contact-line{color:var(--ink)}
 .contact .contact-line a{color:var(--accent-d);font-weight:700}
 .btn.accent{background:var(--accent);border-color:var(--accent);color:#fff;border-radius:6px;padding:14px 30px;letter-spacing:.04em;margin-top:10px}
@@ -432,3 +444,10 @@ legend{font-weight:700;padding:0 6px}
 @media(max-width:600px){.may-dl{grid-template-columns:1fr}.may-dl dt{margin-top:6px}}
 .filters .stock-filter{flex:0 0 auto}
 .filters .stock-filter input{flex:none;min-width:0;width:18px;height:18px;padding:0;margin:0}
+
+/* ---- Registro: campos faltantes o con error ---- */
+input.campo-malo,select.campo-malo,textarea.campo-malo{border:2px solid var(--red);background:#fdf1ef}
+input[type=checkbox].campo-malo{outline:2px solid var(--red);outline-offset:2px}
+.campo-msg{color:var(--red);font-weight:600;font-size:.8rem;line-height:1.35}
+.box label.chk .campo-msg{flex-basis:100%}
+.box label.chk{flex-wrap:wrap}

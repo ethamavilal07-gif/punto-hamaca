@@ -2,14 +2,14 @@ const ROOT = document.body.dataset.root;
 const CSRF = document.body.dataset.csrf;
 
 // Avisos flotantes creados desde JavaScript (abajo a la derecha, 3 segundos)
-function toast(msg, err) {
+function toast(msg, err, ms) {
   const box = document.getElementById('toasts');
   if (!box) return;
   const t = document.createElement('div');
   t.className = 'flash' + (err ? ' err' : '');
   t.textContent = msg;
   box.appendChild(t);
-  setTimeout(() => { t.classList.add('leaving'); setTimeout(() => t.remove(), 400); }, 3000);
+  setTimeout(() => { t.classList.add('leaving'); setTimeout(() => t.remove(), 400); }, ms || 3000);
 }
 function setBadge(id, n, parentSel) {
   let b = document.getElementById(id);
@@ -111,6 +111,7 @@ function fieldMessage(el) {
 document.querySelectorAll('form').forEach(f => { f.noValidate = true; });
 document.addEventListener('submit', (ev) => {
   const f = ev.target;
+  if (f.dataset.validar) return; // ese formulario revisa campo por campo (más abajo)
   if (!f.checkValidity()) {
     ev.preventDefault();
     const bad = f.querySelector(':invalid');
@@ -179,7 +180,7 @@ const toasts = document.getElementById('toasts');
 if (toasts) {
   document.querySelectorAll('main .error, main .notice').forEach(n => toasts.appendChild(n));
   toasts.querySelectorAll('.flash, .error, .notice').forEach(t => {
-    const ms = t.classList.contains('flash') && !t.classList.contains('err') ? 3000 : 5000; // errores: un poco más de tiempo para leerlos
+    const ms = +t.dataset.ms || (t.classList.contains('flash') && !t.classList.contains('err') ? 3000 : 5000); // errores: un poco más de tiempo para leerlos
     setTimeout(() => { t.classList.add('leaving'); setTimeout(() => t.remove(), 400); }, ms);
   });
 }
@@ -454,3 +455,82 @@ if (fchk) {
 document.addEventListener('change', (ev) => {
   if (ev.target.matches('[data-autosubmit]') && ev.target.form) ev.target.form.submit();
 });
+
+// Registro: revisa todos los campos, marca cada uno y avisa cuáles faltan o están mal
+const regForm = document.querySelector('form[data-validar="registro"]');
+if (regForm) {
+  const NOMBRES = {
+    nombre: 'Nombre', apellido: 'Apellido', usuario: 'Usuario', correo: 'Correo', celular: 'Celular', password: 'Contraseña',
+    password2: 'Repetir contraseña', calle: 'Calle', numero: 'Número', colonia: 'Colonia', cp: 'Código postal',
+    ciudad: 'Ciudad o municipio', estado: 'Estado', acepto: 'Aceptar términos y privacidad'
+  };
+  const campo = (k) => regForm.querySelector('[name="' + k + '"]');
+  // Devuelve [tipo, mensaje]: 'falta' si está vacío, 'mal' si está lleno pero incorrecto, o null
+  const revisar = (k) => {
+    const el = campo(k);
+    if (!el) return null;
+    const v = el.type === 'checkbox' ? (el.checked ? '1' : '') : el.value.trim();
+    if (!v) {
+      if (k === 'celular') return null; // opcional
+      return ['falta', k === 'acepto' ? 'Debes aceptarlos para registrarte.' : 'Falta este campo.'];
+    }
+    if (k === 'usuario' && !/^[\p{L}\p{N}_.\-]{3,30}$/u.test(v)) return ['mal', 'De 3 a 30 caracteres, sin espacios (letras, números, . _ -).'];
+    if (k === 'correo' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return ['mal', 'Escribe un correo válido, como nombre@correo.com.'];
+    if (k === 'celular') {
+      let d = v.replace(/\D/g, '');
+      if (d && d.length === 12 && d.startsWith('52')) d = d.slice(2);
+      if (d.length !== 10 && !(d.length === 13 && d.startsWith('521'))) return ['mal', 'Debe tener 10 dígitos (ej. 322 123 4567).'];
+    }
+    if (k === 'password' && (el.value.length < 8 || !/[A-Za-z]/.test(el.value) || !/\d/.test(el.value))) return ['mal', 'Mínimo 8 caracteres, con letras y números.'];
+    if (k === 'password2' && el.value !== campo('password').value) return ['mal', 'Las contraseñas no coinciden.'];
+    if (k === 'cp' && !/^\d{5}$/.test(v)) return ['mal', 'Debe tener 5 dígitos.'];
+    return null;
+  };
+  const quitarMarca = (el) => {
+    const l = el.closest('label');
+    el.classList.remove('campo-malo');
+    el.removeAttribute('aria-invalid');
+    l?.querySelector('.campo-msg')?.remove();
+  };
+  const marcar = (el, msg) => {
+    quitarMarca(el);
+    el.classList.add('campo-malo');
+    el.setAttribute('aria-invalid', 'true');
+    const s = document.createElement('small');
+    s.className = 'campo-msg';
+    s.textContent = msg;
+    el.closest('label')?.appendChild(s);
+  };
+
+  regForm.addEventListener('submit', (ev) => {
+    const faltan = [], mal = [];
+    let primero = null;
+    Object.keys(NOMBRES).forEach((k) => {
+      const el = campo(k);
+      if (!el) return;
+      quitarMarca(el);
+      const r = revisar(k);
+      if (!r) return;
+      marcar(el, r[1]);
+      (r[0] === 'falta' ? faltan : mal).push(NOMBRES[k]);
+      primero = primero || el;
+    });
+    if (!primero) return; // todo en orden: se envía
+    ev.preventDefault();
+    const partes = [];
+    if (faltan.length) partes.push((faltan.length === 1 ? 'Falta: ' : 'Faltan: ') + faltan.join(', ') + '.');
+    if (mal.length) partes.push('Revisa: ' + mal.join(', ') + '.');
+    toast(partes.join(' '), true, 9000);
+    primero.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    primero.focus({ preventScroll: true });
+  });
+
+  // La marca se quita en cuanto la persona corrige el campo
+  regForm.addEventListener('input', (ev) => { if (ev.target.classList.contains('campo-malo')) quitarMarca(ev.target); });
+  regForm.addEventListener('change', (ev) => { if (ev.target.classList.contains('campo-malo')) quitarMarca(ev.target); });
+
+  // Errores que detectó el servidor (p. ej. usuario o correo ya registrados)
+  try {
+    Object.entries(JSON.parse(regForm.dataset.errores || '{}')).forEach(([k, msg]) => { const el = campo(k); if (el) marcar(el, msg); });
+  } catch (e) { /* sin errores que marcar */ }
+}

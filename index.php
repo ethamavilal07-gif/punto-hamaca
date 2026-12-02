@@ -37,7 +37,7 @@ page_head('Inicio', 'index.php');
 <section id="contacto" class="contact"><div class="wrap">
   <h2>Contáctanos</h2>
   <p>Si deseas cotizar uno de nuestros productos o quieres una hamaca especial, comunícate con nosotros para resolver tus dudas o comentarios.</p>
-  <p class="contact-line"><b>WhatsApp</b> <a href="https://wa.me/<?= WHATSAPP ?>" target="_blank" rel="noopener"><?= e(whatsapp_display()) ?></a> · <b>Correo</b> <a href="mailto:<?= e(LEGAL_EMAIL) ?>"><?= e(LEGAL_EMAIL) ?></a> · <b>Instagram</b> <a href="https://instagram.com/hamacaspv" target="_blank" rel="noopener">@hamacaspv</a></p>
+  <?php social_buttons(); ?>
   <p class="contact-addr"><?= e(LEGAL_DOMICILIO) ?></p>
   <a class="btn accent" href="https://wa.me/<?= WHATSAPP ?>?text=<?= rawurlencode('Hola, me gustaría cotizar una hamaca.') ?>" target="_blank" rel="noopener">CONTÁCTANOS</a>
 </div></section>
