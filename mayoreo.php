@@ -95,7 +95,7 @@ page_head('Cotización por mayoreo');
             <?php foreach (MAYOREO_GIROS as $x): ?><option <?= ($v['giro'] ?? '') === $x ? 'selected' : '' ?>><?= e($x) ?></option><?php endforeach; ?>
           </select>
         </label>
-        <label>RFC <small class="hint">(opcional)</small><input name="rfc" maxlength="13" value="<?= $g('rfc') ?>" style="text-transform:uppercase" autocomplete="off"></label>
+        <label><span>RFC <small class="hint">(opcional)</small></span><input name="rfc" maxlength="13" value="<?= $g('rfc') ?>" style="text-transform:uppercase" autocomplete="off"></label>
       </div>
       <div class="two">
         <label>Ciudad<input name="ciudad" required maxlength="100" value="<?= $g('ciudad') ?>"></label>
@@ -111,7 +111,7 @@ page_head('Cotización por mayoreo');
     <fieldset class="addr-fs"><legend>Persona de contacto</legend>
       <div class="two">
         <label>Nombre<input name="contacto" required maxlength="100" value="<?= $g('contacto') ?>" autocomplete="name"></label>
-        <label>Puesto <small class="hint">(opcional)</small><input name="puesto" maxlength="80" value="<?= $g('puesto') ?>"></label>
+        <label><span>Puesto <small class="hint">(opcional)</small></span><input name="puesto" maxlength="80" value="<?= $g('puesto') ?>"></label>
       </div>
       <div class="two">
         <label>Correo<input type="email" name="correo" required maxlength="120" value="<?= $g('correo') ?>" autocomplete="email"></label>
@@ -135,13 +135,13 @@ page_head('Cotización por mayoreo');
             <?php foreach (MAYOREO_CANTIDADES as $x): ?><option <?= ($v['cantidad'] ?? '') === $x ? 'selected' : '' ?>><?= e($x) ?></option><?php endforeach; ?>
           </select>
         </label>
-        <label>Fecha en que los necesitas <small class="hint">(opcional)</small><input type="date" name="fecha" value="<?= $g('fecha') ?>" min="<?= date('Y-m-d') ?>"></label>
+        <label><span>Fecha en que los necesitas <small class="hint">(opcional)</small></span><input type="date" name="fecha" value="<?= $g('fecha') ?>" min="<?= date('Y-m-d') ?>"></label>
       </div>
-      <label>Comentarios <small class="hint">(opcional, máx. 600 caracteres)</small>
+      <label><span>Comentarios <small class="hint">(opcional, máx. 600 caracteres)</small></span>
         <textarea name="comentarios" rows="4" maxlength="600" placeholder="Colores, medidas, personalización, logotipo, lugar de entrega…"><?= $g('comentarios') ?></textarea></label>
     </fieldset>
 
-    <label class="chk"><input type="checkbox" name="acepto" value="1" required data-msg="Debes aceptar el Aviso de privacidad." <?= !empty($v['acepto']) ? 'checked' : '' ?>>
+    <label class="chk chk-azul"><input type="checkbox" name="acepto" value="1" required data-msg="Debes aceptar el Aviso de privacidad." <?= !empty($v['acepto']) ? 'checked' : '' ?>>
       <span>Acepto el <a href="<?= e(root_url('privacidad.php')) ?>" target="_blank">Aviso de privacidad</a> para que usen estos datos para cotizarme.</span></label>
     <div><button class="btn">Enviar solicitud</button></div>
   </form>

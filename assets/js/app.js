@@ -83,6 +83,7 @@ document.addEventListener('click', async (ev) => {
   if (!r.ok) return;
   const d = await r.json();
   h.classList.toggle('on', d.fav);
+  if (d.fav) { h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop'); setTimeout(() => h.classList.remove('pop'), 1000); }
   const fc = parseInt(document.getElementById('favcount')?.textContent) || 0;
   setBadge('favcount', Math.max(0, fc + (d.fav ? 1 : -1)), '.menu a[href$="favoritos.php"]');
   const s = h.querySelector('span');

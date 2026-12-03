@@ -443,7 +443,7 @@ footer .social{justify-content:flex-start;margin:4px 0 0}
 .may-dl dt{color:var(--muted);font-weight:600;font-size:.9rem}.may-dl dd{margin:0;overflow-wrap:anywhere}
 @media(max-width:600px){.may-dl{grid-template-columns:1fr}.may-dl dt{margin-top:6px}}
 .filters .stock-filter{flex:0 0 auto}
-.filters .stock-filter input{flex:none;min-width:0;width:18px;height:18px;padding:0;margin:0}
+.filters .stock-filter input{flex:none;min-width:0;width:22px;height:22px;padding:0;margin:0}
 
 /* ---- Registro: campos faltantes o con error ---- */
 input.campo-malo,select.campo-malo,textarea.campo-malo{border:2px solid var(--red);background:#fdf1ef}
@@ -489,3 +489,31 @@ input[type=checkbox].campo-malo{outline:2px solid var(--red);outline-offset:2px}
 .cols-dots{display:inline-flex;flex-wrap:wrap;gap:4px}
 .cols-dots i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.2);display:block}
 .cols-det #cols{padding:0 12px 10px;max-height:340px;overflow-y:auto}
+/* Mayoreo: formulario simétrico y casillas azules animadas */
+.addr-fs .two{align-items:start}
+.addr-fs .two > label{margin-bottom:0}
+.addr-fs .two{margin-bottom:10px}
+.addr-fs .two input,.addr-fs .two select{height:46px}
+.chk{gap:8px}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;display:block;flex:none;min-width:0;width:22px;height:22px;margin:0;padding:0;background-color:#ddd;border:0;border-radius:7px;position:relative;transition:background-color .4s;overflow:hidden;cursor:pointer}
+input[type=checkbox]:checked{background-color:#2563eb}
+input[type=checkbox]::after{content:"";position:absolute;width:4px;height:8px;border-right:2.5px solid #fff;border-bottom:2.5px solid #fff;top:44%;left:50%;transform:translate(-50%,-50%) rotateZ(40deg) scale(10);opacity:0;transition:all .4s}
+input[type=checkbox]:checked::after{opacity:1;transform:translate(-50%,-50%) rotateZ(40deg) scale(1)}
+input[type=checkbox]:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+/* Corazón de Me gusta con animación (clic otra vez para quitarlo) */
+.heart{--hc:rgb(77,77,77);--hc-hover:rgb(97,97,97);--hc-on:rgb(252,54,54);--hs:20px;--hcirc:35px;--hdur:.3s;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1}
+.heart .bm{width:var(--hs);height:var(--hs);position:relative;display:flex;align-items:center;justify-content:center;transform-origin:center}
+.heart .bm svg{width:100%;height:100%;fill:var(--hc);transition:fill .2s;display:block;pointer-events:none}
+.heart:hover{color:inherit}
+.heart:hover .bm svg{fill:var(--hc-hover)}
+.heart.on .bm svg,.heart.on:hover .bm svg{fill:var(--hc-on)}
+.heart .bm::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;transform:scale(0);pointer-events:none;box-shadow:0 26px 0 -3px var(--hc-on),26px 0 0 -3px var(--hc-on),0 -26px 0 -3px var(--hc-on),-26px 0 0 -3px var(--hc-on),-19px 19px 0 -3px var(--hc-on),-19px -19px 0 -3px var(--hc-on),19px -19px 0 -3px var(--hc-on),19px 19px 0 -3px var(--hc-on)}
+.heart .bm::before{content:"";position:absolute;border-radius:50%;border:1px solid var(--hc-on);opacity:0;pointer-events:none}
+.heart.pop .bm{animation:hrt-pop var(--hdur) forwards}
+.heart.pop .bm::after{animation:hrt-circles var(--hdur) cubic-bezier(.175,.885,.32,1.275) forwards;animation-delay:var(--hdur)}
+.heart.pop .bm::before{animation:hrt-circle var(--hdur) cubic-bezier(.175,.885,.32,1.275) forwards;animation-delay:var(--hdur)}
+@keyframes hrt-pop{50%{transform:scale(.6)}100%{transform:scale(1)}}
+@keyframes hrt-circle{from{width:0;height:0;opacity:0}90%{width:var(--hcirc);height:var(--hcirc);opacity:1}to{opacity:0}}
+@keyframes hrt-circles{from{transform:scale(0)}40%{opacity:1}to{transform:scale(.8);opacity:0}}
+.heart-btn{--hs:25px}
+@media(max-width:600px){.heart{--hs:17px}.heart-btn{--hs:25px}}

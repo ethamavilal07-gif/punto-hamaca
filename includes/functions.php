@@ -324,7 +324,7 @@ function product_card(array $p, array $favs): string {
     $fav = in_array((int)$p['id'], $favs, true);
     $url = e(root_url('producto.php?id=' . $p['id']));
     $out = '<article class="card"><div class="card-media"><a href="' . $url . '">' . product_media($p) . '</a>'
-        . '<button class="heart' . ($fav ? ' on' : '') . '" data-id="' . (int)$p['id'] . '" aria-label="Me gusta" title="Guardar en Me gusta">&#10084;</button></div>'
+        . '<button class="heart' . ($fav ? ' on' : '') . '" data-id="' . (int)$p['id'] . '" aria-label="Me gusta" title="Guardar en Me gusta"><div class="bm"><svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314" fill-rule="evenodd"></path></svg></div></button></div>'
         . '<div class="card-body"><span class="tag">' . e($p['categoria']) . '</span>' . (($p['disponibilidad'] ?? '') === 'stock' ? ' <em class="badge-stock">En stock</em>' : '')
         . '<h3><a href="' . $url . '">' . e($p['nombre']) . '</a></h3><div class="dots">';
     $cols = colores($p);

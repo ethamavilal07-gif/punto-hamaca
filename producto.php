@@ -117,7 +117,7 @@ page_head($p['nombre']);
     </div>
     <div class="actions">
       <a class="btn ghost" id="wa" data-id="<?= (int)$p['id'] ?>" href="<?= e(root_url('pedido.php?producto=' . (int)$p['id'])) ?>">Pedir por WhatsApp</a>
-      <button class="btn ghost heart-btn heart<?= $fav ? ' on' : '' ?>" data-id="<?= (int)$p['id'] ?>" aria-label="Me gusta" title="Me gusta">&#10084;</button>
+      <button class="btn ghost heart-btn heart<?= $fav ? ' on' : '' ?>" data-id="<?= (int)$p['id'] ?>" aria-label="Me gusta" title="Me gusta"><div class="bm"><svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314" fill-rule="evenodd"></path></svg></div></button>
     </div>
     <?php if (!user()): ?><p class="hint">Tus Me gusta se borran al cerrar el navegador. <a href="<?= e(root_url('registro.php')) ?>">Crea una cuenta</a> para guardarlos.</p><?php endif; ?>
   </div>
