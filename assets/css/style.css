@@ -451,3 +451,12 @@ input[type=checkbox].campo-malo{outline:2px solid var(--red);outline-offset:2px}
 .campo-msg{color:var(--red);font-weight:600;font-size:.8rem;line-height:1.35}
 .box label.chk .campo-msg{flex-basis:100%}
 .box label.chk{flex-wrap:wrap}
+.admin a.plink{color:inherit;text-decoration:none}
+.admin a.plink:hover{color:var(--accent-d);text-decoration:underline}
+.admin tr[hidden]{display:none}
+#adminFiltros{margin-bottom:6px}
+.pager{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:18px 0 6px}
+.pager .btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pager .btn:disabled{opacity:.4;cursor:default}
+.admin-back{padding-top:18px;display:flex;gap:8px;flex-wrap:wrap}
+.admin-back + .section{padding-top:18px}

@@ -534,3 +534,60 @@ if (regForm) {
     Object.entries(JSON.parse(regForm.dataset.errores || '{}')).forEach(([k, msg]) => { const el = campo(k); if (el) marcar(el, msg); });
   } catch (e) { /* sin errores que marcar */ }
 }
+
+// Panel admin: filtro de productos (nombre, categoría, tipo) y paginación de 10 en 10
+(function () {
+  const buscar = document.getElementById('fBuscar'), cat = document.getElementById('fCat'), tipo = document.getElementById('fTipo');
+  const tabla = document.getElementById('adminTabla'), cuenta = document.getElementById('fCuenta'), vacio = document.getElementById('fVacio'), pager = document.getElementById('adminPager');
+  if (!buscar || !tabla) return;
+  const POR_PAGINA = 10, CLAVE = 'ph_admin_filtro';
+  let pagina = 1;
+  const quitar = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  function guardar() { try { sessionStorage.setItem(CLAVE, JSON.stringify({ q: buscar.value, c: cat.value, t: tipo.value, p: pagina })); } catch (e) { /* sin almacenamiento */ } }
+  function pintar() {
+    const q = quitar(buscar.value.trim());
+    const filas = [...tabla.querySelectorAll('tr[data-nombre]')];
+    const ok = filas.filter(tr => (!q || quitar(tr.dataset.nombre).includes(q))
+      && (!cat.value || tr.dataset.cat === cat.value)
+      && (!tipo.value || (tipo.value === 'best' ? tr.dataset.best === '1' : tr.dataset.disp === tipo.value)));
+    const paginas = Math.max(1, Math.ceil(ok.length / POR_PAGINA));
+    pagina = Math.min(Math.max(1, pagina), paginas);
+    const ini = (pagina - 1) * POR_PAGINA;
+    filas.forEach(tr => { tr.hidden = true; });
+    ok.slice(ini, ini + POR_PAGINA).forEach(tr => { tr.hidden = false; });
+    vacio.hidden = ok.length > 0;
+    cuenta.textContent = ok.length === 0 ? '0 productos'
+      : (ok.length === 1 ? '1 producto' : 'Mostrando ' + (ini + 1) + '–' + Math.min(ini + POR_PAGINA, ok.length) + ' de ' + ok.length + ' productos');
+    // Botones de página
+    pager.hidden = paginas <= 1;
+    pager.textContent = '';
+    if (paginas > 1) {
+      const btn = (txt, p, extra) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn small ghost' + (extra || ''); b.textContent = txt; b.dataset.p = p;
+        if (p === pagina && !extra) b.setAttribute('aria-current', 'page');
+        pager.appendChild(b); return b;
+      };
+      btn('‹ Anterior', pagina - 1).disabled = pagina === 1;
+      for (let i = 1; i <= paginas; i++) btn(String(i), i, i === pagina ? ' on' : '');
+      btn('Siguiente ›', pagina + 1).disabled = pagina === paginas;
+    }
+    guardar();
+  }
+  [buscar, cat, tipo].forEach(el => el.addEventListener('input', () => { pagina = 1; pintar(); }));
+  pager.addEventListener('click', e => {
+    const b = e.target.closest('button[data-p]');
+    if (!b || b.disabled) return;
+    pagina = +b.dataset.p; pintar();
+    tabla.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  // Al volver del producto se recuerda el filtro y la página
+  try {
+    const g = JSON.parse(sessionStorage.getItem(CLAVE) || 'null');
+    if (g) {
+      buscar.value = g.q || ''; tipo.value = g.t || ''; pagina = +g.p || 1;
+      if ([...cat.options].some(o => o.value === g.c)) cat.value = g.c;
+    }
+  } catch (e) { /* sin almacenamiento */ }
+  pintar();
+})();

@@ -36,6 +36,9 @@ $GLOBALS['og'] = [
 ];
 page_head($p['nombre']);
 ?>
+<?php if (is_admin()): ?>
+<div class="wrap admin-back"><a class="btn small ghost" href="<?= e(root_url('admin/index.php')) ?>">← Volver al panel de admin</a> <a class="btn small ghost" href="<?= e(root_url('admin/producto.php?id=' . (int)$p['id'])) ?>">Editar este producto</a></div>
+<?php endif; ?>
 <div class="wrap section product">
   <div class="p-left">
   <?php /* foto */ ?>

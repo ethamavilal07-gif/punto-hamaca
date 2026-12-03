@@ -12,12 +12,27 @@ page_head('Panel admin');
     <a class="btn small ghost" href="<?= e(root_url('admin/colgaderas.php')) ?>">Modelos</a>
     <a class="btn small ghost" href="<?= e(root_url('admin/inspiraciones.php')) ?>">Reseñas</a>
     <a class="btn small" href="<?= e(root_url('admin/producto.php')) ?>">+ Agregar producto</a></span></div>
-  <div class="table-wrap"><table class="admin">
+  <?php $cats = array_values(array_unique(array_column($items, 'categoria'))); sort($cats); ?>
+  <div class="filters" id="adminFiltros">
+    <input type="search" id="fBuscar" placeholder="Buscar producto por nombre" aria-label="Buscar producto">
+    <select id="fCat" aria-label="Categoría">
+      <option value="">Todas las categorías</option>
+      <?php foreach ($cats as $c): ?><option value="<?= e($c) ?>"><?= e($c) ?></option><?php endforeach; ?>
+    </select>
+    <select id="fTipo" aria-label="Tipo">
+      <option value="">Todos</option>
+      <option value="best">Best Sellers</option>
+      <option value="stock">En stock</option>
+      <option value="pedido">Bajo pedido</option>
+    </select>
+  </div>
+  <p class="hint" id="fCuenta" data-total="<?= count($items) ?>"><?= count($items) ?> productos</p>
+  <div class="table-wrap"><table class="admin" id="adminTabla">
     <tr><th></th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Colores</th><th></th></tr>
     <?php foreach ($items as $p): ?>
-    <tr>
-      <td class="thumb"><?= product_media($p) ?></td>
-      <td><b><?= e($p['nombre']) ?></b><?= $p['mas_vendido'] ? ' <span title="Best Seller">★</span>' : '' ?></td>
+    <tr data-nombre="<?= e(mb_strtolower($p['nombre'])) ?>" data-cat="<?= e($p['categoria']) ?>" data-best="<?= $p['mas_vendido'] ? 1 : 0 ?>" data-disp="<?= e($p['disponibilidad'] ?? 'stock') ?>">
+      <td class="thumb"><a href="<?= e(root_url('producto.php?id=' . $p['id'])) ?>" title="Ver producto"><?= product_media($p) ?></a></td>
+      <td><a class="plink" href="<?= e(root_url('producto.php?id=' . $p['id'])) ?>" title="Ver producto en la tienda"><b><?= e($p['nombre']) ?></b></a><?= $p['mas_vendido'] ? ' <span title="Best Seller">★</span>' : '' ?></td>
       <td><?= e($p['categoria']) ?></td>
       <td><?= money($p['precio']) ?></td>
       <td class="dots"><?php foreach (colores($p) as $c): ?><i style="background:<?= e($c['hex']) ?>" title="<?= e($c['nombre']) ?>"></i><?php endforeach; ?></td>
@@ -29,6 +44,8 @@ page_head('Panel admin');
       </td>
     </tr>
     <?php endforeach; ?>
+    <tr id="fVacio" hidden><td colspan="6" class="hint" style="text-align:center;padding:24px">Ningún producto coincide con el filtro.</td></tr>
   </table></div>
+  <nav class="pager" id="adminPager" aria-label="Paginación" hidden></nav>
 </div>
 <?php page_foot();
