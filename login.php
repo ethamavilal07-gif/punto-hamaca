@@ -4,7 +4,7 @@ if (user()) redirect(is_admin() ? 'admin/' : 'tienda.php');
 $err = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = mb_substr(trim($_POST['usuario'] ?? ''), 0, 120);
-    if (!csrf_ok()) { $err = 'Sesión expirada, intenta de nuevo.'; }
+    if (!csrf_ok()) { $err = csrf_error(); }
     elseif (login_blocked($id)) { $err = 'Demasiados intentos fallidos. Espera 15 minutos e inténtalo de nuevo.'; }
     else {
         $st = db()->prepare('SELECT * FROM usuarios WHERE usuario=? OR correo=?');

@@ -187,7 +187,7 @@ $gv = $_SERVER['REQUEST_METHOD'] === 'POST' ? $_POST : []; // lo escrito, para v
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $accion = $_POST['accion'] ?? '';
     try {
-        if (!csrf_ok()) throw new RuntimeException('Sesión expirada, intenta de nuevo.');
+        if (!csrf_ok()) throw new RuntimeException(csrf_error());
 
         // Guardar una dirección nueva (solo con cuenta) y volver a elegirla
         if ($accion === 'guardar_dir' && $u) {
@@ -228,7 +228,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['pedido_listo'] = ['mensaje' => $msg, 'url' => 'https://wa.me/' . WHATSAPP . '?text=' . rawurlencode($msg)];
             redirect('pedido.php?listo=1');
         }
-    } catch (RuntimeException $ex) { $err = $ex->getMessage(); }
+    } catch (RuntimeException $ex) { $err = $ex->getMessage();
+    } catch (PDOException $ex) { $err = db_error_msg($ex); }
 }
 
 $dirs = $u ? dir_lista($u['id']) : [];

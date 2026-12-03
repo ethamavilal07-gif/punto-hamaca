@@ -14,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect($volver);
 }
 
-if (!csrf_ok()) { flash('Sesión expirada, intenta de nuevo.', 'err'); redirect($volver); }
+if (!csrf_ok()) { flash(csrf_error(), 'err'); redirect($volver); }
 if (!user()) {
     flash('Crea una cuenta para dejar tu reseña.');
     $_SESSION['next'] = root_url($volver);
@@ -71,6 +71,6 @@ try {
 } catch (RuntimeException | PDOException $ex) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
     foreach ($subidas as $a) @unlink(__DIR__ . '/uploads/' . basename($a)); // no dejar fotos huérfanas
-    flash($ex instanceof PDOException ? 'No se pudo guardar tu reseña.' : $ex->getMessage(), 'err');
+    flash($ex instanceof PDOException ? db_error_msg($ex, 'guardar tu reseña') : $ex->getMessage(), 'err');
 }
 redirect($volver);

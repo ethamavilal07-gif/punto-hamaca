@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!isset($faltan['estado']) && !in_array(trim((string)$_POST['estado']), estados_mx(), true)) $mal['estado'] = 'Elige un estado de la lista.';
     if (empty($_POST['acepto'])) $faltan['acepto'] = 'Debes aceptarlos para registrarte.';
 
-    if (!csrf_ok()) $err = 'Sesión expirada, intenta de nuevo.';
+    if (!csrf_ok()) $err = csrf_error();
     elseif (!$faltan && !$mal) {
         // ¿Usuario o correo ya registrados? Se indica cuál de los dos
         $st = db()->prepare('SELECT SUM(usuario=?) u, SUM(correo=?) c FROM usuarios WHERE usuario=? OR correo=?');
@@ -74,8 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } catch (PDOException $ex) {
                 if ($pdo->inTransaction()) $pdo->rollBack();
                 // Dos registros simultáneos: la base de datos (índice único) rechaza el segundo
-                if ($ex->getCode() !== '23000') throw $ex;
-                $err = 'Ese usuario o correo ya está registrado.';
+                $err = $ex->getCode() === '23000' ? 'Ese usuario o correo ya está registrado.' : db_error_msg($ex);
             }
         if ($err === '') {
             merge_guest_favs($id);

@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $c['activa'] = empty($_POST['activa']) ? 0 : 1;
     $c['orden'] = max(0, min(999, (int)($_POST['orden'] ?? 0)));
     try {
-        if (!csrf_ok()) throw new RuntimeException('Sesión expirada, intenta de nuevo.');
+        if (!csrf_ok()) throw new RuntimeException(csrf_error());
         if ($c['nombre'] === '') throw new RuntimeException('El nombre es obligatorio.');
         $new = upload_image($_FILES['imagen'] ?? [], 30);
         $old = $c['imagen'];
@@ -29,7 +29,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($old && $old !== $c['imagen']) @unlink(__DIR__ . '/../uploads/' . basename($old));
         flash($id ? 'Modelo actualizado.' : 'Modelo agregado.');
         redirect('admin/colgaderas.php');
-    } catch (RuntimeException $ex) { $err = $ex->getMessage(); }
+    } catch (RuntimeException $ex) { $err = $ex->getMessage();
+    } catch (PDOException $ex) { $err = db_error_msg($ex); }
 }
 page_head($id ? 'Editar modelo' : 'Nuevo modelo');
 ?>

@@ -7,7 +7,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $st = db()->prepare('SELECT * FROM usuarios WHERE id=?');
     $st->execute([user()['id']]);
     $u = $st->fetch();
-    if (!csrf_ok()) $err = 'Sesión expirada, intenta de nuevo.';
+    if (!csrf_ok()) $err = csrf_error();
     elseif ($accion === 'datos') { // nombre, apellido, usuario y correo
         $nom = mb_substr(trim(preg_replace('/\s+/', ' ', $_POST['nombre'] ?? '')), 0, 60);
         $ape = mb_substr(trim(preg_replace('/\s+/', ' ', $_POST['apellido'] ?? '')), 0, 60);
@@ -33,8 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     flash('Datos actualizados.');
                     redirect('cuenta.php');
                 } catch (PDOException $ex) {
-                    if ($ex->getCode() !== '23000') throw $ex;
-                    $err = 'Ese usuario o correo ya está registrado.';
+                    $err = $ex->getCode() === '23000' ? 'Ese usuario o correo ya está registrado.' : db_error_msg($ex);
                 }
             }
         }

@@ -11,6 +11,25 @@ function toast(msg, err, ms) {
   box.appendChild(t);
   setTimeout(() => { t.classList.add('leaving'); setTimeout(() => t.remove(), 400); }, ms || 3000);
 }
+// Petición al servidor con mensajes claros: devuelve {ok, data, txt, msg}
+async function pedir(url, opts, accion) {
+  let r;
+  try { r = await fetch(url, opts); }
+  catch (e) { return { ok: false, msg: 'No hay conexión con el sitio. Revisa tu internet e intenta de nuevo.' }; }
+  let data = null;
+  const txt = await r.text();
+  try { data = JSON.parse(txt); } catch (e) { /* no era JSON */ }
+  if (r.ok) return { ok: true, data, txt };
+  let msg = data && data.error;
+  if (!msg) {
+    msg = r.status === 403 ? 'No tienes permiso para ' + accion + '.'
+        : r.status === 404 ? 'No se encontró lo que buscabas (puede que ya no exista). Recarga la página.'
+        : r.status === 413 ? 'Lo que enviaste pesa demasiado.'
+        : r.status >= 500 ? 'El servidor tuvo un problema al ' + accion + '. Intenta de nuevo en unos minutos.'
+        : 'No se pudo ' + accion + '. Recarga la página e intenta de nuevo.';
+  }
+  return { ok: false, msg };
+}
 function setBadge(id, n, parentSel) {
   let b = document.getElementById(id);
   if (!b && n > 0 && parentSel) {
@@ -29,9 +48,9 @@ async function updateCartQty(form) {
   const key = form.querySelector('[name="key"]').value;
   clearTimeout(cartTimers[key]);
   cartTimers[key] = setTimeout(async () => {
-    const r = await fetch(location.href, { method: 'POST', body: new FormData(form) });
-    if (!r.ok) { toast('No se pudo actualizar el carrito.', true); return; }
-    const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+    const r = await pedir(location.href, { method: 'POST', body: new FormData(form) }, 'actualizar el carrito');
+    if (!r.ok) { toast(r.msg, true, 6000); return; }
+    const doc = new DOMParser().parseFromString(r.txt, 'text/html');
     const nuevo = doc.querySelector('.cart-layout');
     const actual = document.querySelector('.cart-layout');
     if (nuevo && actual) actual.replaceWith(nuevo);
@@ -59,13 +78,13 @@ document.addEventListener('click', async (ev) => {
   const b = ev.target.closest('.addcart');
   if (!b) return;
   const qty = document.getElementById('qty')?.value || 1;
-  const r = await fetch(ROOT + 'api/carrito.php', {
+  const r = await pedir(ROOT + 'api/carrito.php', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF': CSRF },
     body: 'id=' + encodeURIComponent(b.dataset.id) + '&qty=' + encodeURIComponent(qty) + '&color=' + encodeURIComponent(color) + (colg ? '&colg=' + encodeURIComponent(colg.id) : '')
-  });
-  if (!r.ok) { toast('No se pudo agregar al carrito.', true); return; }
-  const d = await r.json();
+  }, 'agregar al carrito');
+  if (!r.ok) { toast(r.msg, true, 6000); return; }
+  const d = r.data;
   setBadge('cartcount', d.count);
   toast('Agregado al carrito: ' + d.name);
 });
@@ -75,13 +94,13 @@ document.addEventListener('click', async (ev) => {
   const h = ev.target.closest('.heart');
   if (!h) return;
   ev.preventDefault();
-  const r = await fetch(ROOT + 'api/favorito.php', {
+  const r = await pedir(ROOT + 'api/favorito.php', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF': CSRF },
     body: 'id=' + encodeURIComponent(h.dataset.id)
-  });
-  if (!r.ok) return;
-  const d = await r.json();
+  }, 'guardar en Me gusta');
+  if (!r.ok) { toast(r.msg, true, 6000); return; }
+  const d = r.data;
   h.classList.toggle('on', d.fav);
   if (d.fav) { h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop'); setTimeout(() => h.classList.remove('pop'), 1000); }
   const fc = parseInt(document.getElementById('favcount')?.textContent) || 0;

@@ -33,7 +33,7 @@ $v = $_SERVER['REQUEST_METHOD'] === 'POST' ? $_POST : [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ip = $_SERVER['REMOTE_ADDR'] ?? '';
     try {
-        if (!csrf_ok()) throw new RuntimeException('Sesión expirada, intenta de nuevo.');
+        if (!csrf_ok()) throw new RuntimeException(csrf_error());
         if (!empty($_POST['sitio_web'])) { // campo trampa para robots: se ignora sin avisar
             redirect('mayoreo.php');
         }
@@ -73,7 +73,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ->execute([$d['empresa'], $d['giro'], $d['contacto'], $d['puesto'], $d['correo'], $d['celular'], $d['rfc'], $d['ciudad'], $d['estado'], $d['interes'], $d['cantidad'], $d['fecha'] ?: null, $d['comentarios']]);
         $_SESSION['mayoreo_ok'] = ['empresa' => $d['empresa'], 'contacto' => $d['contacto']];
         redirect('mayoreo.php?gracias=1');
-    } catch (RuntimeException $ex) { $err = $ex->getMessage(); }
+    } catch (RuntimeException $ex) { $err = $ex->getMessage();
+    } catch (PDOException $ex) { $err = db_error_msg($ex); }
 }
 $g = fn($k) => e($v[$k] ?? '');
 page_head('Cotización por mayoreo');

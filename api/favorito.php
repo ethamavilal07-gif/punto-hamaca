@@ -1,11 +1,11 @@
 <?php
 require __DIR__ . '/../includes/functions.php';
 header('Content-Type: application/json');
-if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !csrf_ok()) { http_response_code(400); echo '{"error":"bad"}'; exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !csrf_ok()) { http_response_code(400); echo json_encode(['error' => csrf_error()], JSON_UNESCAPED_UNICODE); exit; }
 $pid = (int)($_POST['id'] ?? 0);
 $ex = db()->prepare('SELECT 1 FROM productos WHERE id=?');
 $ex->execute([$pid]);
-if (!$ex->fetch()) { http_response_code(404); echo '{"error":"nf"}'; exit; }
+if (!$ex->fetch()) { http_response_code(404); echo json_encode(['error' => 'Ese producto ya no existe. Recarga la página.'], JSON_UNESCAPED_UNICODE); exit; }
 
 if (!user()) {
     // Visitante: se guarda solo en la sesión (se borra al cerrar el navegador)

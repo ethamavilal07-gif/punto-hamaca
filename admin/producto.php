@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $p['colores'] = json_encode($cols, JSON_UNESCAPED_UNICODE);
     try {
-        if (!csrf_ok()) throw new RuntimeException('Sesión expirada, intenta de nuevo.');
+        if (!csrf_ok()) throw new RuntimeException(csrf_error());
         if ($p['nombre'] === '') throw new RuntimeException('El nombre es obligatorio.');
         if ($p['categoria'] === '') throw new RuntimeException('Escribe el nombre de la nueva categoría.');
         if (!is_numeric($p['precio']) || $p['precio'] < 0 || $p['precio'] > 9999999) throw new RuntimeException('Precio no válido.');
@@ -42,12 +42,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($id) {
             db()->prepare('UPDATE productos SET nombre=?,descripcion=?,precio=?,categoria=?,medidas=?,material=?,capacidad=?,colores=?,imagen=?,mas_vendido=?,disponibilidad=? WHERE id=?')->execute([...$f, $id]);
         } else {
-            db()->prepare('INSERT INTO productos (nombre,descripcion,precio,categoria,medidas,material,capacidad,colores,imagen,mas_vendido,disponibilidad) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')->execute($f);
+            db()->prepare('INSERT INTO productos (nombre,descripcion,precio,categoria,medidas,material,capacidad,colores,imagen,mas_vendido,disponibilidad) VALUES (?,?,?,?,?,?,?,?,?,?,?)')->execute($f);
         }
         if ($old && $old !== $p['imagen']) @unlink(__DIR__ . '/../uploads/' . basename($old));
         flash($id ? 'Producto actualizado.' : 'Producto agregado.');
         redirect('admin/');
-    } catch (RuntimeException $ex) { $err = $ex->getMessage(); }
+    } catch (RuntimeException $ex) { $err = $ex->getMessage();
+    } catch (PDOException $ex) { $err = db_error_msg($ex); }
 }
 $cols = json_decode($p['colores'], true) ?: [['nombre' => '', 'hex' => '#c99a2e']];
 page_head($id ? 'Editar producto' : 'Nuevo producto');

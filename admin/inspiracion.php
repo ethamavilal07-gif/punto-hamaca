@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $pid = (int)($_POST['producto_id'] ?? 0);
     $i['producto_id'] = in_array($pid, array_column($productos, 'id'), false) ? $pid : null;
     try {
-        if (!csrf_ok()) throw new RuntimeException('Sesión expirada, intenta de nuevo.');
+        if (!csrf_ok()) throw new RuntimeException(csrf_error());
         $new = upload_image($_FILES['imagen'] ?? [], 30);
         $old = $i['imagen'];
         if (!$new && !$old) throw new RuntimeException('Elige una foto (JPG, PNG o WEBP).');
@@ -31,7 +31,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         flash($id ? 'Reseña actualizada.' : 'Reseña agregada.');
         redirect('admin/inspiraciones.php');
-    } catch (RuntimeException $ex) { $err = $ex->getMessage(); }
+    } catch (RuntimeException $ex) { $err = $ex->getMessage();
+    } catch (PDOException $ex) { $err = db_error_msg($ex); }
 }
 page_head($id ? 'Editar reseña' : 'Nueva reseña');
 ?>

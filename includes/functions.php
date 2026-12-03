@@ -14,10 +14,45 @@ header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
 if ($https) header('Strict-Transport-Security: max-age=31536000');
+// Cualquier error no previsto: se guarda el detalle en el registro y la persona ve QUÉ falló, en español.
+function mostrar_error_final(string $msg): void {
+    if (!headers_sent()) http_response_code(500);
+    $uri = (string)($_SERVER['REQUEST_URI'] ?? '');
+    if (strpos($uri, '/api/') !== false || stripos((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json') !== false) {
+        if (!headers_sent()) header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => $msg], JSON_UNESCAPED_UNICODE);
+        return;
+    }
+    $m = htmlspecialchars($msg, ENT_QUOTES, 'UTF-8');
+    echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Algo salió mal</title>'
+       . '<style>body{font-family:system-ui,sans-serif;background:#fbf6e9;color:#2b2118;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px}'
+       . '.b{max-width:520px;background:#fff;border:1px solid #e6d9b8;border-radius:16px;padding:28px}h1{margin:0 0 10px;font-size:24px}p{line-height:1.5}'
+       . 'a{display:inline-block;margin-top:8px;background:#2b2118;color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px}</style></head>'
+       . '<body><div class="b"><h1>Algo salió mal</h1><p>' . $m . '</p><a href="javascript:history.back()">Volver</a></div></body></html>';
+}
+function mensaje_excepcion(Throwable $e): string {
+    if ($e instanceof PDOException) return db_error_msg($e);
+    $donde = basename($e->getFile()) . ', línea ' . $e->getLine();
+    if ($e instanceof DivisionByZeroError || $e instanceof TypeError || $e instanceof ValueError || $e instanceof ArgumentCountError || $e instanceof ParseError || $e instanceof Error)
+        return 'Error interno del sitio: hay un fallo de programación en «' . $donde . '». Avisa al administrador y dile qué estabas haciendo.';
+    if ($e instanceof RuntimeException || $e instanceof InvalidArgumentException || $e instanceof LogicException)
+        return $e->getMessage() !== '' ? $e->getMessage() : 'No se pudo completar la acción. Revisa los datos e intenta de nuevo.';
+    return 'Error inesperado en «' . $donde . '». Avisa al administrador y dile qué estabas haciendo.';
+}
 set_exception_handler(function (Throwable $e) {
-    error_log($e);
-    http_response_code(500);
-    echo 'Ocurrió un error. Intenta de nuevo más tarde.';
+    if (!($e instanceof PDOException)) error_log($e); // los PDO ya se registran en db_error_msg
+    mostrar_error_final(mensaje_excepcion($e));
+});
+// Errores fatales (memoria agotada, tiempo excedido, etc.)
+register_shutdown_function(function () {
+    $e = error_get_last();
+    if (!$e || !in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) return;
+    error_log('FATAL: ' . $e['message'] . ' en ' . $e['file'] . ':' . $e['line']);
+    $txt = stripos($e['message'], 'memory') !== false ? 'El servidor se quedó sin memoria al procesar esto (¿una imagen muy grande?). Prueba con un archivo más pequeño.'
+         : (stripos($e['message'], 'Maximum execution time') !== false ? 'La operación tardó demasiado y se canceló. Intenta de nuevo o usa archivos más pequeños.'
+         : 'Error interno del sitio en «' . basename($e['file']) . '», línea ' . $e['line'] . '. Avisa al administrador.');
+    if (!headers_sent()) { header_remove('Content-Type'); header('Content-Type: text/html; charset=utf-8'); }
+    mostrar_error_final($txt);
 });
 require_once __DIR__ . '/db.php';
 
@@ -46,6 +81,37 @@ const LEGAL_EMAIL = 'puntohamaca@gmail.com'; // correo de contacto y de solicitu
 const LEGAL_ACTUALIZADO = '18 de noviembre de 2026';
 
 function e($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+
+// Convierte un error de base de datos en un mensaje en español que diga QUÉ está mal.
+// El detalle técnico se guarda en el registro del servidor, nunca se muestra.
+function db_error_msg(PDOException $ex, string $accion = 'guardar'): string {
+    error_log($ex);
+    $campos = ['nombre' => 'Nombre', 'descripcion' => 'Descripción', 'precio' => 'Precio', 'categoria' => 'Categoría',
+        'medidas' => 'Medidas', 'material' => 'Material', 'capacidad' => 'Capacidad de peso', 'colores' => 'Colores',
+        'imagen' => 'Foto', 'disponibilidad' => 'Disponibilidad', 'mas_vendido' => 'Best Seller', 'email' => 'Correo',
+        'telefono' => 'Teléfono', 'mensaje' => 'Mensaje', 'comentario' => 'Comentario', 'direccion' => 'Dirección',
+        'calle' => 'Calle', 'colonia' => 'Colonia', 'ciudad' => 'Ciudad', 'estado' => 'Estado', 'cp' => 'Código postal',
+        'empresa' => 'Empresa', 'titulo' => 'Título', 'texto' => 'Texto'];
+    $msg = $ex->getMessage();
+    $campo = null;
+    if (preg_match("/column '([^']+)'/i", $msg, $m)) $campo = $campos[strtolower($m[1])] ?? str_replace('_', ' ', $m[1]);
+    $n = (int)($ex->errorInfo[1] ?? 0);
+    switch ($n) {
+        case 1406: return 'El campo «' . ($campo ?? 'indicado') . '» tiene demasiado texto. Acórtalo e intenta de nuevo.';
+        case 1048: return 'Falta llenar el campo «' . ($campo ?? 'obligatorio') . '».';
+        case 1264: return 'El número del campo «' . ($campo ?? 'indicado') . '» es demasiado grande o no es válido.';
+        case 1265: case 1366: case 1292: return 'El valor del campo «' . ($campo ?? 'indicado') . '» no es válido. Revisa que no tenga caracteres raros.';
+        case 1062: return 'Ya existe un registro con esos mismos datos (repetido). Cambia el valor e intenta de nuevo.';
+        case 1452: return 'Un dato relacionado ya no existe (por ejemplo, el producto fue eliminado). Recarga la página e intenta de nuevo.';
+        case 1205: case 1213: return 'El servidor está ocupado en este momento. Espera unos segundos e intenta de nuevo.';
+        case 2002: case 2006: case 2013: case 1045: case 1044: return 'No hay conexión con la base de datos del sitio. Avisa al administrador del servidor.';
+        case 1142: case 1143: return 'La base de datos no permite guardar este dato (faltan permisos). Avisa al administrador del servidor.';
+        case 1054: case 1146: return 'La base de datos del sitio está desactualizada (falta una columna o tabla). Avisa al administrador para actualizarla.';
+        case 1136: case 1241: return 'Error interno del sitio: el formulario envía una cantidad de datos distinta a la esperada. Avisa al administrador.';
+    }
+    if ($ex->getCode() === 'HY093') return 'Error interno del sitio: el formulario envía una cantidad de datos distinta a la esperada. Avisa al administrador.';
+    return 'No se pudo ' . $accion . ' por un error en la base de datos (código ' . ($n ?: $ex->getCode()) . '). Avisa al administrador y dile qué estabas haciendo.';
+}
 function money($n): string { return '$' . number_format((float)$n, 2) . ' MXN'; }
 
 function root_url(string $p = ''): string {
@@ -273,6 +339,16 @@ function csrf_field(): string { return '<input type="hidden" name="csrf" value="
 function csrf_ok(): bool {
     $s = $_SESSION['csrf'] ?? '';
     return $s !== '' && hash_equals($s, (string)($_POST['csrf'] ?? ($_SERVER['HTTP_X_CSRF'] ?? '')));
+}
+
+// Mensaje específico cuando falla la verificación del formulario (sesión vencida o envío demasiado pesado)
+function csrf_error(): string {
+    $len = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+    $lim = ini_get('post_max_size');
+    $b = (int)$lim; $u = strtoupper(substr(trim($lim), -1));
+    $bytes = $u === 'G' ? $b * 1073741824 : ($u === 'M' ? $b * 1048576 : ($u === 'K' ? $b * 1024 : $b));
+    if ($len > 0 && $bytes > 0 && $len > $bytes) return 'Los archivos que enviaste pesan demasiado (' . round($len / 1048576, 1) . ' MB; el servidor acepta máx. ' . $lim . ' en total). Sube fotos más pequeñas.';
+    return 'Tu sesión expiró por inactividad. Recarga la página y vuelve a intentarlo.';
 }
 
 function flash(?string $msg = null, string $type = 'ok') {

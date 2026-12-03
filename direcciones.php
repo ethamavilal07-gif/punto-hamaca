@@ -7,7 +7,7 @@ $dv = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
-        if (!csrf_ok()) throw new RuntimeException('Sesión expirada, intenta de nuevo.');
+        if (!csrf_ok()) throw new RuntimeException(csrf_error());
         $accion = $_POST['accion'] ?? '';
         $did = (int)($_POST['dir_id'] ?? 0);
         $pdo = db();
@@ -40,7 +40,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             redirect('direcciones.php');
         }
-    } catch (RuntimeException $ex) { $err = $ex->getMessage(); }
+    } catch (RuntimeException $ex) { $err = $ex->getMessage();
+    } catch (PDOException $ex) { $err = db_error_msg($ex); }
 }
 
 $dirs = dir_lista($u['id']);
