@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($p['nombre'] === '') throw new RuntimeException('El nombre es obligatorio.');
         if ($p['categoria'] === '') throw new RuntimeException('Escribe el nombre de la nueva categoría.');
         if (!is_numeric($p['precio']) || $p['precio'] < 0 || $p['precio'] > 9999999) throw new RuntimeException('Precio no válido.');
-        $new = upload_image($_FILES['imagen'] ?? []);
+        $new = upload_image($_FILES['imagen'] ?? [], 30);
         $old = $p['imagen'];
         if ($new) $p['imagen'] = $new;
         elseif (!empty($_POST['quitar_imagen'])) $p['imagen'] = null;
@@ -94,7 +94,7 @@ page_head($id ? 'Editar producto' : 'Nuevo producto');
       <button type="button" class="btn small ghost" id="addcol">+ Color personalizado</button>
     </fieldset>
 
-    <label>Foto del producto (JPG, PNG o WEBP · máx. 5 MB)<input type="file" id="imgfile" name="imagen" accept="image/jpeg,image/png,image/webp"></label>
+    <label>Foto del producto (JPG, PNG o WEBP · máx. 30 MB)<input type="file" id="imgfile" name="imagen" accept="image/jpeg,image/png,image/webp"></label>
     <?php if ($p['imagen']): ?>
       <div class="cur" id="curimg"><img src="<?= e(root_url('uploads/' . $p['imagen'])) ?>" alt="">
         <div><b>Foto actual</b><br><label class="chk"><input type="checkbox" name="quitar_imagen" value="1" id="quitar"> Borrar esta foto</label></div></div>

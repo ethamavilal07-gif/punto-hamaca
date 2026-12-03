@@ -340,9 +340,10 @@ function insp_url(string $img): string {
     return root_url(str_starts_with($img, 'assets/') ? $img : 'uploads/' . $img);
 }
 
-function upload_image(array $f): ?string {
+function upload_image(array $f, int $maxMb = 5): ?string {
     if (empty($f['name']) || $f['error'] === UPLOAD_ERR_NO_FILE) return null;
-    if ($f['error'] !== UPLOAD_ERR_OK || $f['size'] > 5 * 1024 * 1024) throw new RuntimeException('La imagen no se pudo subir (máx. 5 MB).');
+    if ($f['error'] === UPLOAD_ERR_INI_SIZE || $f['error'] === UPLOAD_ERR_FORM_SIZE) throw new RuntimeException("La imagen pesa demasiado (máx. {$maxMb} MB).");
+    if ($f['error'] !== UPLOAD_ERR_OK || $f['size'] > $maxMb * 1024 * 1024) throw new RuntimeException("La imagen no se pudo subir (máx. {$maxMb} MB).");
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
     $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'][$mime] ?? null;
     if (!$ext) throw new RuntimeException('Formato no válido. Usa JPG, PNG o WEBP.');

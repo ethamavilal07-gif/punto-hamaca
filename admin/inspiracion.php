@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $i['producto_id'] = in_array($pid, array_column($productos, 'id'), false) ? $pid : null;
     try {
         if (!csrf_ok()) throw new RuntimeException('Sesión expirada, intenta de nuevo.');
-        $new = upload_image($_FILES['imagen'] ?? []);
+        $new = upload_image($_FILES['imagen'] ?? [], 30);
         $old = $i['imagen'];
         if (!$new && !$old) throw new RuntimeException('Elige una foto (JPG, PNG o WEBP).');
         if ($new) $i['imagen'] = $new;
@@ -52,7 +52,7 @@ page_head($id ? 'Editar reseña' : 'Nueva reseña');
       <span class="hint">Solo productos que ya están en el catálogo. Para agregar uno nuevo, créalo primero en Productos.</span>
     </label>
 
-    <label>Foto (JPG, PNG o WEBP · máx. 5 MB)<?= $id ? ' — deja vacío para conservar la actual' : '' ?>
+    <label>Foto (JPG, PNG o WEBP · máx. 30 MB)<?= $id ? ' — deja vacío para conservar la actual' : '' ?>
       <input type="file" id="imgfile" name="imagen" accept="image/jpeg,image/png,image/webp" <?= $i['imagen'] ? '' : 'required' ?>></label>
     <?php if ($i['imagen']): ?>
       <div class="cur" id="curimg"><img src="<?= e(insp_url($i['imagen'])) ?>" alt=""><div><b>Foto actual</b></div></div>

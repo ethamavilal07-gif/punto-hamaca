@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         if (!csrf_ok()) throw new RuntimeException('Sesión expirada, intenta de nuevo.');
         if ($c['nombre'] === '') throw new RuntimeException('El nombre es obligatorio.');
-        $new = upload_image($_FILES['imagen'] ?? []);
+        $new = upload_image($_FILES['imagen'] ?? [], 30);
         $old = $c['imagen'];
         if ($new) $c['imagen'] = $new;
         elseif (!empty($_POST['quitar_imagen'])) $c['imagen'] = null;
@@ -41,7 +41,7 @@ page_head($id ? 'Editar modelo' : 'Nuevo modelo');
     <label>Nombre<input name="nombre" required maxlength="80" value="<?= e($c['nombre']) ?>" placeholder="Coco"></label>
     <label>Descripción<textarea name="descripcion" rows="3" maxlength="300" placeholder="Cómo es este modelo: tejido, detalles, medidas…"><?= e($c['descripcion']) ?></textarea></label>
 
-    <label>Foto (JPG, PNG o WEBP · máx. 5 MB)<input type="file" id="imgfile" name="imagen" accept="image/jpeg,image/png,image/webp"></label>
+    <label>Foto (JPG, PNG o WEBP · máx. 30 MB)<input type="file" id="imgfile" name="imagen" accept="image/jpeg,image/png,image/webp"></label>
     <?php if ($c['imagen']): ?>
       <div class="cur" id="curimg"><img src="<?= e(root_url('uploads/' . $c['imagen'])) ?>" alt="">
         <div><b>Foto actual</b><br><label class="chk"><input type="checkbox" name="quitar_imagen" value="1" id="quitar"> Borrar esta foto</label></div></div>
