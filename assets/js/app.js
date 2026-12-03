@@ -591,3 +591,50 @@ if (regForm) {
   } catch (e) { /* sin almacenamiento */ }
   pintar();
 })();
+
+// Admin: lista de colores del producto en desplegable (con resumen)
+(function () {
+  const cols = document.getElementById('cols'), det = document.getElementById('colsDet');
+  if (!cols || !det) return;
+  const resumen = document.getElementById('colsResumen'), dots = document.getElementById('colsDots');
+  function actualizar() {
+    const filas = [...cols.querySelectorAll('.crow')].filter(r => r.querySelector('input[name="c_nombre[]"]').value.trim() !== '');
+    resumen.textContent = filas.length === 1 ? '1 color seleccionado' : filas.length + ' colores seleccionados';
+    dots.textContent = '';
+    filas.slice(0, 12).forEach(r => {
+      const i = document.createElement('i');
+      i.style.background = r.querySelector('input[type=color]').value;
+      i.title = r.querySelector('input[name="c_nombre[]"]').value;
+      dots.appendChild(i);
+    });
+  }
+  cols.addEventListener('input', actualizar);
+  cols.addEventListener('click', () => setTimeout(actualizar, 0)); // botón × de cada fila
+  new MutationObserver(actualizar).observe(cols, { childList: true });
+  document.addEventListener('click', e => { // "+ Color personalizado" abre la lista para escribirlo
+    if (e.target.closest('#addcol')) det.open = true;
+    if (e.target.closest('.palette .chip')) setTimeout(actualizar, 0);
+  });
+  actualizar();
+})();
+
+// Catálogo: la búsqueda por nombre se aplica sola al dejar de escribir
+(function () {
+  const q = document.querySelector('input[data-autosearch]');
+  if (!q || !q.form) return;
+  try {
+    if (sessionStorage.getItem('ph_focus_q')) {
+      sessionStorage.removeItem('ph_focus_q');
+      q.focus(); q.setSelectionRange(q.value.length, q.value.length);
+    }
+  } catch (e) { /* sin almacenamiento */ }
+  let t, ultimo = q.value;
+  q.addEventListener('input', () => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      if (q.value === ultimo) return;
+      try { sessionStorage.setItem('ph_focus_q', '1'); } catch (e) { /* sin almacenamiento */ }
+      q.form.submit();
+    }, 600);
+  });
+})();

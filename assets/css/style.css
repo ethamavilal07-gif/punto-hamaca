@@ -229,8 +229,8 @@ footer .social{justify-content:flex-start;margin:4px 0 0}
   /* Menú lateral: ocupa poco más de la mitad de la pantalla, con el resto oscurecido */
   .menu-backdrop{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;z-index:1}
   body.menu-open .menu-backdrop{opacity:1;visibility:visible}
-  .menu{display:flex;position:fixed;top:0;right:0;bottom:0;width:62%;max-width:300px;z-index:2;background:#fff;color:var(--ink);flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:2px;padding:64px 26px 24px;overflow-y:auto;transform:translateX(102%);transition:transform .28s ease;box-shadow:-6px 0 24px rgba(0,0,0,.18)}
-  body.menu-open .menu{transform:none}
+  .menu{display:flex;position:fixed;top:0;right:0;bottom:0;width:62%;max-width:300px;z-index:2;background:#fff;color:var(--ink);flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:2px;padding:64px 26px 24px;overflow-y:auto;transform:translateX(102%);visibility:hidden;transition:transform .28s ease,visibility 0s .28s;box-shadow:none}
+  body.menu-open .menu{transform:none;visibility:visible;transition:transform .28s ease;box-shadow:-6px 0 24px rgba(0,0,0,.18)}
   body.menu-open{overflow:hidden}
   .menu-close{display:block;position:absolute;top:14px;right:20px;background:none;border:0;font-size:2rem;line-height:1;color:var(--ink);cursor:pointer;padding:0}
   body.home .site-header .menu a,.menu a{color:var(--ink);font-size:1.08rem;padding:11px 0;border-bottom:0;width:100%}
@@ -460,3 +460,32 @@ input[type=checkbox].campo-malo{outline:2px solid var(--red);outline-offset:2px}
 .pager .btn:disabled{opacity:.4;cursor:default}
 .admin-back{padding-top:18px;display:flex;gap:8px;flex-wrap:wrap}
 .admin-back + .section{padding-top:18px}
+/* Panel admin en celular: cada producto es una tarjeta (sin scroll lateral) */
+@media(max-width:600px){
+  #adminTabla,#adminTabla tbody{display:block}
+  #adminTabla tr:first-child{display:none}
+  #adminTabla tr[data-nombre]{display:grid;grid-template-columns:64px 1fr;grid-template-areas:"t n" "t c" "t p" "a a";column-gap:12px;row-gap:2px;padding:12px;border-bottom:1px solid var(--line)}
+  #adminTabla td{padding:0;border:0}
+  #adminTabla td.thumb{grid-area:t;width:auto;align-self:start}
+  #adminTabla td:nth-child(2){grid-area:n}
+  #adminTabla td:nth-child(3){grid-area:c;color:var(--muted);font-size:.85rem}
+  #adminTabla td:nth-child(4){grid-area:p;font-weight:700}
+  #adminTabla td.dots{display:none}
+  #adminTabla td.row-actions{grid-area:a;display:flex;gap:8px;margin-top:10px}
+  #adminTabla td.row-actions .btn,#adminTabla td.row-actions form{flex:1}
+  #adminTabla td.row-actions form .btn{width:100%}
+  #adminTabla tr#fVacio{display:block;padding:0}
+  #adminTabla tr#fVacio td{display:block}
+}
+.admin tr[hidden]{display:none!important}
+@media(max-width:600px){.admin-back{padding-top:12px}.admin-back .btn{flex:1 1 100%;text-align:center}}
+@media(max-width:600px){.wrap.auth{padding-top:28px;padding-bottom:40px}.topbar{text-wrap:balance}}
+.section-head > span{display:flex;flex-wrap:wrap;gap:10px}
+.cols-det{border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:6px}
+.cols-det summary{cursor:pointer;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;font-weight:600;list-style:none}
+.cols-det summary::-webkit-details-marker{display:none}
+.cols-det summary::before{content:"▸";transition:transform .2s}
+.cols-det[open] summary::before{transform:rotate(90deg)}
+.cols-dots{display:inline-flex;flex-wrap:wrap;gap:4px}
+.cols-dots i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.2);display:block}
+.cols-det #cols{padding:0 12px 10px;max-height:340px;overflow-y:auto}

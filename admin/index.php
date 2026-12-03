@@ -14,7 +14,7 @@ page_head('Panel admin');
     <a class="btn small" href="<?= e(root_url('admin/producto.php')) ?>">+ Agregar producto</a></span></div>
   <?php $cats = array_values(array_unique(array_column($items, 'categoria'))); sort($cats); ?>
   <div class="filters" id="adminFiltros">
-    <input type="search" id="fBuscar" placeholder="Buscar producto por nombre" aria-label="Buscar producto">
+    <input type="search" id="fBuscar" placeholder="Buscar producto" aria-label="Buscar producto">
     <select id="fCat" aria-label="Categoría">
       <option value="">Todas las categorías</option>
       <?php foreach ($cats as $c): ?><option value="<?= e($c) ?>"><?= e($c) ?></option><?php endforeach; ?>

@@ -76,15 +76,21 @@ page_head($id ? 'Editar producto' : 'Nuevo producto');
     <label id="caplabel" data-hide-for="<?= e(implode(',', CATS_SIN_CAPACIDAD)) ?>">Capacidad de peso<input name="capacidad" value="<?= e($p['capacidad']) ?>" placeholder="250 kg"></label>
 
     <fieldset><legend>Colores disponibles</legend>
-      <div id="cols"><?php foreach ($cols as $c): ?>
-        <div class="crow"><input name="c_nombre[]" placeholder="Nombre del color" value="<?= e($c['nombre']) ?>"><input type="color" name="c_hex[]" value="<?= e($c['hex']) ?>"><button type="button" class="x">×</button></div>
-      <?php endforeach; ?></div>
-      <p class="hint" style="margin:8px 0 6px">Colores oficiales del hilo (clic para agregar):</p>
-      <div class="palette">
+      <details class="cols-det" id="colsDet">
+        <summary><span id="colsResumen">Colores del producto</span><span class="cols-dots" id="colsDots"></span></summary>
+        <div id="cols"><?php foreach ($cols as $c): ?>
+          <div class="crow"><input name="c_nombre[]" placeholder="Nombre del color" value="<?= e($c['nombre']) ?>"><input type="color" name="c_hex[]" value="<?= e($c['hex']) ?>"><button type="button" class="x">×</button></div>
+        <?php endforeach; ?></div>
+      </details>
+      <details class="cols-det">
+        <summary><span>Agregar colores oficiales del hilo</span><span class="hint" style="font-weight:400">(clic en un color para agregarlo)</span></summary>
+        <div class="palette" style="padding:0 12px 12px">
         <?php foreach (paleta_oficial() as $n => $h): ?>
           <button type="button" class="chip" data-name="<?= e($n) ?>" data-hex="<?= e($h) ?>"><i style="background:<?= e($h) ?>"></i><?= e($n) ?></button>
         <?php endforeach; ?>
-      </div>
+        </div>
+      </details>
+      <div style="height:8px"></div>
       <button type="button" class="btn small ghost" id="addcol">+ Color personalizado</button>
     </fieldset>
 

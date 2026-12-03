@@ -25,7 +25,7 @@ page_head('Catálogo', 'tienda.php');
 <div class="wrap section">
   <h1>Catálogo</h1>
   <form class="filters" method="get">
-    <input type="search" name="q" placeholder="Buscar producto…" value="<?= e($q) ?>">
+    <input type="search" name="q" data-autosearch placeholder="Buscar producto…" value="<?= e($q) ?>">
     <select name="cat" data-autosubmit>
       <option value="">Todas las categorías</option>
       <?php foreach ($cats as $c): ?><option <?= $c === $cat ? 'selected' : '' ?>><?= e($c) ?></option><?php endforeach; ?>
@@ -40,7 +40,6 @@ page_head('Catálogo', 'tienda.php');
       <input type="checkbox" name="stock" value="1" <?= $soloStock ? 'checked' : '' ?> data-autosubmit>
       <span>En stock</span> <small>(<?= $nStock ?>)</small>
     </label>
-    <button class="btn small">Buscar</button>
   </form>
   <?php if (!$items): ?>
     <p class="empty"><?= $soloStock ? 'Por ahora no hay productos en stock con esos filtros. El resto se fabrica sobre pedido (10 días hábiles).' : 'No encontramos productos con esos filtros.' ?></p>
